@@ -1,11 +1,11 @@
 import { useState } from 'react'
 import type { PlanSummary } from '../api'
-import { formatMoney, formatShortDate } from '../format'
+import { useI18n, type MessageKey } from '../i18n'
 
 interface Props {
   plans: PlanSummary[]
   loading: boolean
-  error: string | null
+  error: MessageKey | null
   selectedId: number | null
   onRetry: () => void
   onSelect: (id: number) => void
@@ -13,20 +13,21 @@ interface Props {
 }
 
 export function SavedPlans({ plans, loading, error, selectedId, onRetry, onSelect, onDelete }: Props) {
+  const { t } = useI18n()
   return (
     <aside className="card saved">
-      <h2>Saved plans {plans.length > 0 && <span className="count">{plans.length}</span>}</h2>
+      <h2>{t('savedPlans')} {plans.length > 0 && <span className="count">{plans.length}</span>}</h2>
 
-      {loading && plans.length === 0 && <p className="muted"><span className="spinner dark" /> Loading plans…</p>}
+      {loading && plans.length === 0 && <p className="muted"><span className="spinner dark" /> {t('loadingPlans')}</p>}
 
       {error && (
         <div className="alert">
-          {error} <button className="link" onClick={onRetry}>Retry</button>
+          {t(error)} <button className="link" onClick={onRetry}>{t('retry')}</button>
         </div>
       )}
 
       {!loading && !error && plans.length === 0 && (
-        <p className="muted empty">No saved plans yet. Calculate a plan and save it to see it here.</p>
+        <p className="muted empty">{t('noPlans')}</p>
       )}
 
       <ul className="plan-list">
@@ -44,6 +45,7 @@ function PlanItem({ plan, selected, onSelect, onDelete }: {
   onSelect: (id: number) => void
   onDelete: (id: number) => Promise<void>
 }) {
+  const { t, formatMoney, formatShortDate } = useI18n()
   const [confirming, setConfirming] = useState(false)
   const [deleting, setDeleting] = useState(false)
 
@@ -63,7 +65,7 @@ function PlanItem({ plan, selected, onSelect, onDelete }: {
         <span className="plan-name">{plan.name}</span>
         <span className="plan-value">{formatMoney(plan.total_value)}</span>
         <span className="plan-meta">
-          {formatMoney(plan.monthly_investment)}/mo · {plan.years}y · {plan.annual_return_rate}%
+          {formatMoney(plan.monthly_investment)}{t('perMonth')} · {plan.years}{t('yearsShort')} · {plan.annual_return_rate}%
         </span>
         <span className="plan-date">{formatShortDate(plan.created_at)}</span>
       </button>
@@ -71,12 +73,12 @@ function PlanItem({ plan, selected, onSelect, onDelete }: {
         {confirming ? (
           <>
             <button className="btn danger small" onClick={handleDelete} disabled={deleting}>
-              {deleting ? 'Deleting…' : 'Delete'}
+              {deleting ? t('deleting') : t('delete')}
             </button>
-            <button className="btn small" onClick={() => setConfirming(false)} disabled={deleting}>Cancel</button>
+            <button className="btn small" onClick={() => setConfirming(false)} disabled={deleting}>{t('cancel')}</button>
           </>
         ) : (
-          <button className="icon-btn" aria-label={`Delete ${plan.name}`} onClick={() => setConfirming(true)}>✕</button>
+          <button className="icon-btn" aria-label={t('deletePlanAria', { name: plan.name })} onClick={() => setConfirming(true)}>✕</button>
         )}
       </div>
     </li>

@@ -14,6 +14,7 @@ to a database, reopened later and deleted. No login is required.
 - **Results** – total principal, compound profit and total value, with a growth chart and a yearly table
 - **Saved plans** – save with a name, list, open any plan's full details, delete (with confirmation)
 - **Loading and error states** – spinners while requests run, clear messages when the backend is down or rejects input
+- **Thai / English** – a language switch in the header; the choice is remembered in `localStorage`, and numbers and dates follow the selected locale
 - **Validation on both sides** – the frontend blocks bad input before sending; the backend validates again and answers `400 Bad Request` with per-field messages
 
 ## Project structure
@@ -35,6 +36,7 @@ dca-planner/
     │   ├── App.tsx          page state and API calls
     │   ├── api.ts           typed fetch wrapper, ApiError
     │   ├── validation.ts    frontend validation (mirrors schemas.py)
+    │   ├── i18n.tsx         Thai/English strings, LanguageProvider, LanguageSwitcher
     │   └── components/      CalculatorForm, Results, GrowthChart, SavedPlans
     └── .env.example
 ```

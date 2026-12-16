@@ -1,7 +1,8 @@
 import { useState, type FormEvent } from 'react'
 import type { DcaResult } from '../api'
-import { formatMoney } from '../format'
-import { validatePlanName } from '../validation'
+import { errorKey } from '../errors'
+import { useI18n, type MessageKey } from '../i18n'
+import { validatePlanName, type ErrorMsg } from '../validation'
 import { GrowthChart } from './GrowthChart'
 
 interface Props {
@@ -13,6 +14,7 @@ interface Props {
 }
 
 export function Results({ result, heading, subheading, onSave }: Props) {
+  const { t, formatMoney } = useI18n()
   const [view, setView] = useState<'chart' | 'table'>('chart')
 
   return (
@@ -26,14 +28,14 @@ export function Results({ result, heading, subheading, onSave }: Props) {
       </header>
 
       <div className="metrics">
-        <Metric label="Total principal" value={result.total_principal} />
-        <Metric label="Compound profit" value={result.compound_profit} accent />
-        <Metric label="Total value" value={result.total_value} strong />
+        <Metric label="totalPrincipal" value={result.total_principal} />
+        <Metric label="compoundProfit" value={result.compound_profit} accent />
+        <Metric label="totalValue" value={result.total_value} strong />
       </div>
 
       <div className="tabs" role="tablist">
-        <button role="tab" aria-selected={view === 'chart'} onClick={() => setView('chart')}>Chart</button>
-        <button role="tab" aria-selected={view === 'table'} onClick={() => setView('table')}>Yearly table</button>
+        <button role="tab" aria-selected={view === 'chart'} onClick={() => setView('chart')}>{t('tabChart')}</button>
+        <button role="tab" aria-selected={view === 'table'} onClick={() => setView('table')}>{t('tabTable')}</button>
       </div>
 
       {view === 'chart' ? (
@@ -42,7 +44,7 @@ export function Results({ result, heading, subheading, onSave }: Props) {
         <div className="table-wrap">
           <table>
             <thead>
-              <tr><th>Year</th><th>Principal</th><th>Profit</th><th>Value</th></tr>
+              <tr><th>{t('colYear')}</th><th>{t('colPrincipal')}</th><th>{t('colProfit')}</th><th>{t('colValue')}</th></tr>
             </thead>
             <tbody>
               {result.yearly_breakdown.map((r) => (
@@ -61,18 +63,20 @@ export function Results({ result, heading, subheading, onSave }: Props) {
   )
 }
 
-function Metric({ label, value, accent, strong }: { label: string; value: number; accent?: boolean; strong?: boolean }) {
+function Metric({ label, value, accent, strong }: { label: MessageKey; value: number; accent?: boolean; strong?: boolean }) {
+  const { t, formatMoney } = useI18n()
   return (
     <div className={`metric ${accent ? 'accent' : ''} ${strong ? 'strong' : ''}`}>
-      <span className="metric-label">{label}</span>
+      <span className="metric-label">{t(label)}</span>
       <span className="metric-value">{formatMoney(value)}</span>
     </div>
   )
 }
 
 function SaveForm({ onSave }: { onSave: (name: string) => Promise<void> }) {
+  const { t } = useI18n()
   const [name, setName] = useState('')
-  const [error, setError] = useState<string | null>(null)
+  const [error, setError] = useState<ErrorMsg | null>(null)
   const [saving, setSaving] = useState(false)
 
   async function handleSubmit(e: FormEvent) {
@@ -85,7 +89,7 @@ function SaveForm({ onSave }: { onSave: (name: string) => Promise<void> }) {
       await onSave(name.trim())
       setName('')
     } catch (err) {
-      setError(err instanceof Error ? err.message : 'Could not save')
+      setError({ key: errorKey(err) })
     } finally {
       setSaving(false)
     }
@@ -96,15 +100,15 @@ function SaveForm({ onSave }: { onSave: (name: string) => Promise<void> }) {
       <div className="save-row">
         <input
           type="text"
-          placeholder="Name this plan"
+          placeholder={t('namePlaceholder')}
           value={name}
           maxLength={120}
           onChange={(e) => { setName(e.target.value); setError(null) }}
           aria-invalid={!!error}
         />
-        <button type="submit" className="btn" disabled={saving}>{saving ? 'Saving…' : 'Save plan'}</button>
+        <button type="submit" className="btn" disabled={saving}>{saving ? t('saving') : t('savePlan')}</button>
       </div>
-      {error && <span className="field-error">{error}</span>}
+      {error && <span className="field-error">{t(error.key, error.params)}</span>}
     </form>
   )
 }

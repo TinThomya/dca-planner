@@ -111,3 +111,10 @@ td.pos { color: var(--profit); }
 .plan-actions { display: flex; align-items: center; gap: 0.3rem; padding: 0 0.5rem; border-left: 1px solid var(--border); }
 .icon-btn { background: none; border: none; color: var(--muted); cursor: pointer; font-size: 0.9rem; padding: 0.3rem 0.4rem; border-radius: 6px; }
 .icon-btn:hover { color: var(--danger); background: #fff4f2; }
+
+/* language switcher */
+.lang-switch { margin-left: auto; display: inline-flex; background: rgba(255,255,255,0.12); border-radius: 999px; padding: 3px; }
+.lang-switch button { border: none; background: none; color: rgba(255,255,255,0.8); font: inherit; font-size: 0.85rem; font-weight: 600; padding: 0.3rem 0.85rem; border-radius: 999px; cursor: pointer; }
+.lang-switch button[aria-pressed='true'] { background: #fff; color: var(--navy); }
+.lang-switch button:focus-visible { outline: 2px solid #fff; outline-offset: 1px; }
+:lang(th) body, html:lang(th) { font-family: 'Noto Sans Thai', 'Sarabun', Inter, system-ui, sans-serif; }
