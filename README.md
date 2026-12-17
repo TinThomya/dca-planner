@@ -90,6 +90,25 @@ compounding of a lump sum, 0 % return) and every API route, including invalid in
 (negative, zero, non-numeric, numeric strings, booleans, out of range, missing fields,
 malformed JSON, unknown plan ids).
 
+## Deploy online (one link)
+
+In production the backend also serves the built frontend, so the whole app runs as
+**one web service at one URL** (`/` = the React app, `/api/*` = the API, `/docs` = API docs).
+The `Dockerfile` builds the frontend with Node, then runs FastAPI with Uvicorn on `$PORT`.
+
+Deploy for free on [Render](https://render.com):
+
+1. Sign in to Render with GitHub and allow it to access this repository.
+2. **New → Blueprint**, pick this repository, press **Apply** (it reads `render.yaml`).
+3. Wait for the build (about 3–5 minutes). The app is live at `https://dca-planner-xxxx.onrender.com`.
+
+Free-tier limits: the service sleeps after 15 minutes without visits, so the first visit
+after that takes about a minute to wake up. Render's free disk is not permanent, so the
+SQLite file (saved plans) is reset when the service restarts or redeploys.
+
+To try the production setup locally: `cd frontend && npm run build`, then start the backend
+as above and open http://localhost:8000.
+
 ## API
 
 Base URL: `http://localhost:8000`. All bodies are JSON.

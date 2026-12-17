@@ -1,0 +1,7 @@
+# Render Blueprint: deploys the app as one free web service from the Dockerfile.
+services:
+  - type: web
+    name: dca-planner
+    runtime: docker
+    plan: free
+    healthCheckPath: /api/health

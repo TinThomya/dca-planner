@@ -19,3 +19,7 @@ CORS_ORIGINS = [
     for o in os.getenv("CORS_ORIGINS", "http://localhost:5173").split(",")
     if o.strip()
 ]
+
+# Built React app (frontend/dist). When it exists, FastAPI serves it at "/",
+# so the whole app runs from one server and one URL (used for deployment).
+FRONTEND_DIST = Path(os.getenv("FRONTEND_DIST", BACKEND_DIR.parent / "frontend" / "dist"))

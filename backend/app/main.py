@@ -13,6 +13,7 @@ from fastapi import FastAPI, HTTPException, Path, Request
 from fastapi.exceptions import RequestValidationError
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse, Response
+from fastapi.staticfiles import StaticFiles
 from starlette.exceptions import HTTPException as StarletteHTTPException
 
 from . import config, database
@@ -124,3 +125,12 @@ def delete_plan(plan_id: int = PlanId):
     if not database.delete_plan(plan_id):
         raise HTTPException(status_code=404, detail=f"Plan {plan_id} not found")
     return Response(status_code=204)
+
+
+# ---------- frontend ----------
+
+# Mounted last so every /api route above takes priority.
+# Only active when the frontend has been built (npm run build); in development
+# the Vite dev server serves the frontend instead.
+if config.FRONTEND_DIST.is_dir():
+    app.mount("/", StaticFiles(directory=config.FRONTEND_DIST, html=True), name="frontend")
