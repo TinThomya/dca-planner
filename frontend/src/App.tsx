@@ -1,33 +1,39 @@
 import { useCallback, useEffect, useState } from 'react'
-import { api, ApiError, type DcaInput, type DcaResult, type PlanDetail, type PlanSummary } from './api'
+import { api, ApiError, type DcaInput, type DcaResult, type PlanSummary } from './api'
 import { CalculatorForm } from './components/CalculatorForm'
+import { PlanDetailPage } from './components/PlanDetailPage'
+import { PlansPage } from './components/PlansPage'
 import { Results } from './components/Results'
-import { SavedPlans } from './components/SavedPlans'
 import { errorKey } from './errors'
 import { LanguageSwitcher, useI18n, type MessageKey } from './i18n'
+import { href, useRoute } from './router'
 import type { FormErrors } from './validation'
 
-// What the main panel shows: nothing yet, a fresh calculation, or a saved plan.
-type View =
-  | { kind: 'empty' }
-  | { kind: 'calculated'; input: DcaInput; result: DcaResult }
-  | { kind: 'saved'; plan: PlanDetail }
+// The latest calculation lives here (not in the calculator page), so switching
+// to "Saved plans" and back does not lose it.
+interface Calculation {
+  input: DcaInput
+  result: DcaResult
+}
 
 // Messages are kept as translation keys so they follow a language switch.
 interface Notice {
   key: MessageKey
   params?: Record<string, string>
+  link?: { href: string; label: MessageKey }
 }
 
 export default function App() {
-  const { t, formatMoney, formatDate } = useI18n()
+  const { t, formatMoney } = useI18n()
+  const route = useRoute()
 
-  const [view, setView] = useState<View>({ kind: 'empty' })
-  const [busy, setBusy] = useState(false) // calculating or opening a plan
+  const [calc, setCalc] = useState<Calculation | null>(null)
+  const [busy, setBusy] = useState(false)
   const [error, setError] = useState<MessageKey | null>(null)
   const [serverFieldErrors, setServerFieldErrors] = useState<FormErrors>({})
   const [notice, setNotice] = useState<Notice | null>(null)
 
+  // Saved plans are loaded once in App so the nav can show their count on every page.
   const [plans, setPlans] = useState<PlanSummary[]>([])
   const [plansLoading, setPlansLoading] = useState(true)
   const [plansError, setPlansError] = useState<MessageKey | null>(null)
@@ -61,7 +67,7 @@ export default function App() {
 
   useEffect(() => {
     if (!notice) return
-    const timer = setTimeout(() => setNotice(null), 3000)
+    const timer = setTimeout(() => setNotice(null), 4000)
     return () => clearTimeout(timer)
   }, [notice])
 
@@ -70,8 +76,7 @@ export default function App() {
     setError(null)
     setServerFieldErrors({})
     try {
-      const result = await api.calculate(input)
-      setView({ kind: 'calculated', input, result })
+      setCalc({ input, result: await api.calculate(input) })
     } catch (err) {
       // Show backend field errors next to the matching inputs.
       if (err instanceof ApiError && err.details.length) {
@@ -86,35 +91,22 @@ export default function App() {
   }
 
   async function handleSave(name: string) {
-    if (view.kind !== 'calculated') return
-    const plan = await api.savePlan(name, view.input) // errors bubble to the save form
-    setView({ kind: 'saved', plan })
-    setNotice({ key: 'saved', params: { name: plan.name } })
+    if (!calc) return
+    const plan = await api.savePlan(name, calc.input) // errors bubble to the save form
+    setNotice({ key: 'saved', params: { name: plan.name }, link: { href: href.plan(plan.id), label: 'viewPlan' } })
     await loadPlans()
-  }
-
-  async function handleSelect(id: number) {
-    setBusy(true)
-    setError(null)
-    try {
-      setView({ kind: 'saved', plan: await api.getPlan(id) })
-    } catch (err) {
-      setError(errorKey(err))
-      if (err instanceof ApiError && err.status === 404) loadPlans()
-    } finally {
-      setBusy(false)
-    }
   }
 
   async function handleDelete(id: number) {
     try {
       await api.deletePlan(id)
-      if (view.kind === 'saved' && view.plan.id === id) setView({ kind: 'empty' })
       setNotice({ key: 'planDeleted' })
     } catch (err) {
       setPlansError(errorKey(err))
+      throw err
+    } finally {
+      await loadPlans()
     }
-    await loadPlans()
   }
 
   function describe(i: DcaInput) {
@@ -127,6 +119,8 @@ export default function App() {
     })
   }
 
+  const onPlansPages = route.page !== 'calculator'
+
   return (
     <div className="app">
       <header className="topbar">
@@ -138,50 +132,51 @@ export default function App() {
           </div>
           <LanguageSwitcher />
         </div>
+        <nav className="nav">
+          <a href={href.calculator} aria-current={!onPlansPages ? 'page' : undefined}>{t('navCalculator')}</a>
+          <a href={href.plans} aria-current={onPlansPages ? 'page' : undefined}>
+            {t('navPlans')} {plans.length > 0 && <span className="nav-count">{plans.length}</span>}
+          </a>
+        </nav>
       </header>
 
-      {notice && <div className="toast" role="status">{t(notice.key, notice.params)}</div>}
-
-      <main className="layout">
-        <div className="col-left">
-          <CalculatorForm loading={busy} serverErrors={serverFieldErrors} onCalculate={handleCalculate} />
-          <SavedPlans
-            plans={plans}
-            loading={plansLoading}
-            error={plansError}
-            selectedId={view.kind === 'saved' ? view.plan.id : null}
-            onRetry={retryPlans}
-            onSelect={handleSelect}
-            onDelete={handleDelete}
-          />
+      {notice && (
+        <div className="toast" role="status">
+          {t(notice.key, notice.params)}
+          {notice.link && <a href={notice.link.href} onClick={() => setNotice(null)}>{t(notice.link.label)}</a>}
         </div>
+      )}
 
-        <div className="col-main">
-          {error && <div className="alert" role="alert">{t(error)}</div>}
-
-          {view.kind === 'empty' && !error && (
-            <section className="card placeholder">
-              <h2>{t('placeholderTitle')}</h2>
-              <p className="muted">{t('placeholderText')}</p>
-            </section>
-          )}
-
-          {view.kind === 'calculated' && (
-            <div className={busy ? 'is-busy' : ''}>
-              <Results result={view.result} heading={t('projection')} subheading={describe(view.input)} onSave={handleSave} />
+      <main className={route.page === 'calculator' ? 'layout' : 'page'}>
+        {route.page === 'calculator' && (
+          <>
+            <div className="col-left">
+              <CalculatorForm loading={busy} serverErrors={serverFieldErrors} onCalculate={handleCalculate} />
             </div>
-          )}
-
-          {view.kind === 'saved' && (
-            <div className={busy ? 'is-busy' : ''}>
-              <Results
-                result={view.plan}
-                heading={view.plan.name}
-                subheading={`${describe(view.plan)} · ${t('savedOn', { date: formatDate(view.plan.created_at) })}`}
-              />
+            <div className="col-main">
+              {error && <div className="alert" role="alert">{t(error)}</div>}
+              {!calc && !error && (
+                <section className="card placeholder">
+                  <h2>{t('placeholderTitle')}</h2>
+                  <p className="muted">{t('placeholderText')}</p>
+                </section>
+              )}
+              {calc && (
+                <div className={busy ? 'is-busy' : ''}>
+                  <Results result={calc.result} heading={t('projection')} subheading={describe(calc.input)} onSave={handleSave} />
+                </div>
+              )}
             </div>
-          )}
-        </div>
+          </>
+        )}
+
+        {route.page === 'plans' && (
+          <PlansPage plans={plans} loading={plansLoading} error={plansError} onRetry={retryPlans} onDelete={handleDelete} />
+        )}
+
+        {route.page === 'plan' && (
+          <PlanDetailPage key={route.id} id={route.id} describe={describe} onDelete={handleDelete} />
+        )}
       </main>
     </div>
   )

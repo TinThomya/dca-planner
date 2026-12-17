@@ -73,6 +73,20 @@ const en = {
   cancel: 'Cancel',
   deletePlanAria: 'Delete {name}',
   planDeleted: 'Plan deleted',
+  navCalculator: 'Calculator',
+  navPlans: 'Saved plans',
+  searchPlaceholder: 'Search plans by name',
+  sortNewest: 'Newest first',
+  sortOldest: 'Oldest first',
+  sortValue: 'Highest value',
+  sortName: 'Name A–Z',
+  sortLabel: 'Sort',
+  noMatches: 'No plans match “{query}”.',
+  showingCount: '{shown} of {total} plans',
+  backToPlans: '← Back to saved plans',
+  viewPlan: 'View plan',
+  goCalculate: 'Go to calculator',
+  loadingPlan: 'Loading plan…',
 
   errServerDown: 'Cannot reach the server. Is the backend running?',
   errNotFound: 'That plan no longer exists.',
@@ -148,6 +162,20 @@ const th: Record<MessageKey, string> = {
   cancel: 'ยกเลิก',
   deletePlanAria: 'ลบ {name}',
   planDeleted: 'ลบแผนแล้ว',
+  navCalculator: 'คำนวณ',
+  navPlans: 'แผนที่บันทึกไว้',
+  searchPlaceholder: 'ค้นหาแผนจากชื่อ',
+  sortNewest: 'ใหม่สุดก่อน',
+  sortOldest: 'เก่าสุดก่อน',
+  sortValue: 'มูลค่าสูงสุด',
+  sortName: 'ชื่อ ก–ฮ / A–Z',
+  sortLabel: 'เรียงตาม',
+  noMatches: 'ไม่พบแผนที่ตรงกับ “{query}”',
+  showingCount: 'แสดง {shown} จาก {total} แผน',
+  backToPlans: '← กลับไปหน้าแผนที่บันทึกไว้',
+  viewPlan: 'ดูแผนนี้',
+  goCalculate: 'ไปหน้าคำนวณ',
+  loadingPlan: 'กำลังโหลดแผน…',
 
   errServerDown: 'เชื่อมต่อเซิร์ฟเวอร์ไม่ได้ Backend เปิดอยู่หรือไม่?',
   errNotFound: 'ไม่พบแผนนี้แล้ว',
@@ -169,6 +197,7 @@ interface I18n {
   formatCompact: (n: number) => string
   formatDate: (iso: string) => string
   formatShortDate: (iso: string) => string
+  locale: string
 }
 
 const I18nContext = createContext<I18n | null>(null)
@@ -198,6 +227,7 @@ export function LanguageProvider({ children }: { children: ReactNode }) {
 
     return {
       lang,
+      locale,
       setLang,
       t,
       formatMoney: (n) => money.format(n),
@@ -210,6 +240,8 @@ export function LanguageProvider({ children }: { children: ReactNode }) {
   return <I18nContext.Provider value={value}>{children}</I18nContext.Provider>
 }
 
+// useI18n is a hook, not a component; keeping it next to its Provider is intentional.
+// oxlint-disable-next-line react/only-export-components
 export function useI18n(): I18n {
   const ctx = useContext(I18nContext)
   if (!ctx) throw new Error('useI18n must be used inside <LanguageProvider>')
