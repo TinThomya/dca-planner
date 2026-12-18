@@ -8,6 +8,11 @@ to a database, reopened later and deleted. No login is required.
 
 ![stack](https://img.shields.io/badge/backend-FastAPI-009688) ![stack](https://img.shields.io/badge/frontend-React%20%2B%20Vite-61dafb) ![stack](https://img.shields.io/badge/database-SQLite-003b57)
 
+## Demo video
+
+A 1–2 minute demo (calculate, save, refresh, delete, invalid input) is in the Google Drive
+folder submitted with this assignment.
+
 ## Features
 
 - **Calculator** – form with instant validation, wired to `POST /api/calculate`
@@ -59,6 +64,10 @@ source .venv/bin/activate
 pip install -r requirements.txt
 uvicorn app.main:app --reload --port 8000
 ```
+
+On Windows, if PowerShell refuses to run `Activate.ps1`, run
+`Set-ExecutionPolicy -Scope Process -ExecutionPolicy Bypass` in the same window first
+(it only affects that window), or use Command Prompt with `.venv\Scripts\activate.bat`.
 
 The SQLite file `backend/dca_plans.db` is created automatically on first start.
 Interactive API docs are at http://localhost:8000/docs.
