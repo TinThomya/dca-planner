@@ -226,4 +226,4 @@ trusting numbers sent by the browser.
 - The first version put the saved-plans list on the same page as the calculator, which became a long scroll with many plans; I asked for it to be moved to its own page with search and sort.
 - I then asked the AI to review the finished code against the assignment brief. That review found that a very large plan id returned `500` instead of a `4xx` (a SQLite integer overflow); it was fixed by limiting the id range, and a test was added.
 - The same review found that the frontend and backend checked plan names differently (trailing spaces were counted before trimming), and that deleting on the plan detail page had no confirmation; both are now fixed.
-- On Render's free tier the SQLite file is reset when the server restarts, so I recorded the demo video on my own computer.
+- AI also helped me make the demo video as a short story with animated characters and a Thai voiceover. Every app scene in it is a real screen recording of the app running locally, with real API responses (not mock-ups).
