@@ -213,8 +213,8 @@ trusting numbers sent by the browser.
 
 ## AI Usage Log
 
-- **Tool:** Claude Code (Anthropic) was used for scaffolding the FastAPI and React projects, drafting the calculation engine, tests, UI components and this README.
-- **Fixed — wrong status code:** FastAPI returns `422` for validation errors by default; the brief requires `400`, so a custom `RequestValidationError` handler was added.
-- **Fixed — lax validation:** Pydantic accepted `"100"` and `true` as numbers by default; strict mode was enabled and tests added so non-numeric input is rejected.
-- **Fixed — misleading frontend message:** the first version of the number parser reported text like `-abc` as "Cannot be negative" instead of "Enter a number"; the parser was rewritten.
-- **Fixed — React lint issue:** the initial plan load set state synchronously inside `useEffect`; it was rewritten as a cancellable fetch.
+- I used Claude (Claude Code) to scaffold the FastAPI backend, the React (Vite) frontend and the SQLite storage. I chose this stack because FastAPI gives built-in validation and API docs, and SQLite needs no setup.
+- The first version put the saved-plans list on the same page as the calculator, which became a long scroll with many plans; I asked for it to be moved to its own page with search and sort.
+- I then asked the AI to review the finished code against the assignment brief. That review found that a very large plan id returned `500` instead of a `4xx` (a SQLite integer overflow); it was fixed by limiting the id range, and a test was added.
+- The same review found that the frontend and backend checked plan names differently (trailing spaces were counted before trimming), and that deleting on the plan detail page had no confirmation; both are now fixed.
+- On Render's free tier the SQLite file is reset when the server restarts, so I recorded the demo video on my own computer.
