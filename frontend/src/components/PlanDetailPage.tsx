@@ -17,6 +17,7 @@ export function PlanDetailPage({ id, describe, onDelete }: Props) {
   const { t, formatDate } = useI18n()
   const [plan, setPlan] = useState<PlanDetail | null>(null)
   const [error, setError] = useState<MessageKey | null>(null)
+  const [confirming, setConfirming] = useState(false)
   const [deleting, setDeleting] = useState(false)
 
   useEffect(() => {
@@ -34,6 +35,7 @@ export function PlanDetailPage({ id, describe, onDelete }: Props) {
       navigate(href.plans)
     } finally {
       setDeleting(false)
+      setConfirming(false)
     }
   }
 
@@ -41,11 +43,20 @@ export function PlanDetailPage({ id, describe, onDelete }: Props) {
     <div className="detail-page">
       <div className="detail-bar">
         <a className="link" href={href.plans}>{t('backToPlans')}</a>
-        {plan && (
-          <button className="btn danger small" onClick={handleDelete} disabled={deleting}>
-            {deleting ? t('deleting') : t('delete')}
+        {plan && (confirming ? (
+          // Ask before deleting, like the saved plans list does.
+          <div className="detail-confirm" role="group" aria-label={t('confirmDelete')}>
+            <span className="muted">{t('confirmDelete')}</span>
+            <button className="btn danger small" onClick={handleDelete} disabled={deleting} autoFocus>
+              {deleting ? t('deleting') : t('delete')}
+            </button>
+            <button className="btn small" onClick={() => setConfirming(false)} disabled={deleting}>{t('cancel')}</button>
+          </div>
+        ) : (
+          <button className="btn danger small" onClick={() => setConfirming(true)}>
+            {t('delete')}
           </button>
-        )}
+        ))}
       </div>
 
       {!plan && !error && (

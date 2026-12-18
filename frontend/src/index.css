@@ -121,6 +121,8 @@ td.pos { color: var(--profit); }
 .detail-page { display: flex; flex-direction: column; gap: 1rem; }
 .detail-bar { display: flex; justify-content: space-between; align-items: center; }
 .detail-bar .link { text-decoration: none; }
+.detail-confirm { display: flex; align-items: center; gap: 0.4rem; flex-wrap: wrap; justify-content: flex-end; }
+.detail-confirm .muted { font-size: 0.88rem; }
 
 /* saved plans (shared bits) */
 .saved h2 { display: flex; align-items: center; gap: 0.5rem; margin-bottom: 0.75rem; }

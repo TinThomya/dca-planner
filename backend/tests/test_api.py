@@ -124,7 +124,21 @@ def test_unknown_plan_is_404(client):
     assert client.delete("/api/plans/999").status_code == 404
 
 
-@pytest.mark.parametrize("bad_id", ["abc", "0", "-1"])
+@pytest.mark.parametrize("bad_id", ["abc", "0", "-1", "9223372036854775808", "99999999999999999999"])
 def test_bad_plan_id_is_400(client, bad_id):
     assert client.get(f"/api/plans/{bad_id}").status_code == 400
     assert client.delete(f"/api/plans/{bad_id}").status_code == 400
+
+
+def test_largest_valid_plan_id_is_404(client):
+    big = 2**63 - 1
+    assert client.get(f"/api/plans/{big}").status_code == 404
+    assert client.delete(f"/api/plans/{big}").status_code == 404
+
+
+def test_plan_name_is_trimmed_before_length_check(client):
+    # 100 chars plus surrounding spaces: the frontend accepts it, so must the API.
+    name = "a" * 100
+    res = client.post("/api/plans", json={**VALID, "name": f"  {name}   "})
+    assert res.status_code == 201
+    assert res.json()["name"] == name

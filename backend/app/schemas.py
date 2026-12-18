@@ -46,16 +46,19 @@ class DcaResultOut(BaseModel):
     yearly_breakdown: list[YearRowOut]
 
 
-class PlanCreate(DcaInput):
-    name: str = Field(min_length=1, max_length=100)
+MAX_NAME_LENGTH = 100
 
-    @field_validator("name")
+
+class PlanCreate(DcaInput):
+    name: str = Field(min_length=1, max_length=MAX_NAME_LENGTH)
+
+    @field_validator("name", mode="before")
     @classmethod
-    def name_not_blank(cls, v: str) -> str:
-        v = v.strip()
-        if not v:
-            raise ValueError("name must not be blank")
-        return v
+    def strip_name(cls, v):
+        # Strip *before* the length checks run, so "  name  " is measured the
+        # same way the frontend measures it (frontend trims first, too).
+        # Non-strings are passed through and rejected by strict mode.
+        return v.strip() if isinstance(v, str) else v
 
 
 class PlanSummary(BaseModel):

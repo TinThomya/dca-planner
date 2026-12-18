@@ -109,7 +109,11 @@ def list_plans():
     return database.list_plans()
 
 
-PlanId = Path(ge=1, description="Plan id")
+# SQLite stores INTEGER ids as signed 64-bit, so anything bigger cannot exist.
+# Capping it here turns a huge id into a clean 400 instead of an
+# OverflowError (500) from the database driver.
+MAX_PLAN_ID = 2**63 - 1
+PlanId = Path(ge=1, le=MAX_PLAN_ID, description="Plan id")
 
 
 @app.get("/api/plans/{plan_id}", response_model=PlanDetail)
